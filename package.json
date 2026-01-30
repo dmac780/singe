@@ -1,0 +1,23 @@
+{
+  "name": "singe",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": {
+    "singe": "./singe.mjs"
+  },
+  "keywords": ["hot-reload", "dev-server", "html", "js", "css"],
+  "author": "dmac780",
+  "license": "MIT",
+  "description": "Minimalist hot-reload dev server for HTML/JS/CSS",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dmac780/singe.git"
+  },
+  "dependencies": {
+    "ws": "^8.19.0"
+  },
+  "files": [
+    "package.json",
+    "singe.mjs"
+  ]
+}

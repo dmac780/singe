@@ -1,0 +1,12 @@
+# Node modules
+node_modules/
+
+# lockfile
+package-lock.json
+
+# Public folder
+public/
+
+# OS or editor files
+.DS_Store
+*.log
