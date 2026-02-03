@@ -235,9 +235,6 @@ const server = http.createServer((req, res) => {
                     /(<script[^>]*type=["']module["'][^>]*>)([\s\S]*?)(<\/script>)/gi,
                     (match, openTag, content, closeTag) => {
                         const rewritten = rewriteImports(content);
-                        console.log('=== REWRITING HTML SCRIPT ===');
-                        console.log('BEFORE:', content.substring(0, 200));
-                        console.log('AFTER:', rewritten.substring(0, 200));
                         return openTag + rewritten + closeTag;
                     }
                 );
