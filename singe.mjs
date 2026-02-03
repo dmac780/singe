@@ -56,8 +56,15 @@ const contentType = file => ({
  */
 function rewriteImports(code) {
     return code.replace(
-        /from\s+['"]([^\.\/][^'"]*)['"]/g,
-        (_, dep) => `from "/__modules__/${dep}.js"`
+        /from\s+['"]([^'"]+)['"]/g,
+        (match, dep) => {
+            // If it starts with ./, ../, /, or https://, leave it as-is
+            if (/^(\.\/|\.\.\/|\/|https?:\/\/)/.test(dep)) {
+                return `from "${dep}"`;
+            }
+            // Otherwise, rewrite as a local module
+            return `from "/__modules__/${dep}.js"`;
+        }
     )
 }
 
@@ -218,7 +225,25 @@ const server = http.createServer((req, res) => {
 
     try {
         if (type === 'text/html') {
-            return res.end(injectClient(read(file)));
+            let html = read(file);
+            // Only rewrite imports if there's no import map present
+            const hasImportMap = /<script[^>]*type=["']importmap["']/i.test(html);
+            
+            if (!hasImportMap) {
+                // Rewrite imports in inline <script type="module"> tags
+                html = html.replace(
+                    /(<script[^>]*type=["']module["'][^>]*>)([\s\S]*?)(<\/script>)/gi,
+                    (match, openTag, content, closeTag) => {
+                        const rewritten = rewriteImports(content);
+                        console.log('=== REWRITING HTML SCRIPT ===');
+                        console.log('BEFORE:', content.substring(0, 200));
+                        console.log('AFTER:', rewritten.substring(0, 200));
+                        return openTag + rewritten + closeTag;
+                    }
+                );
+            }
+            
+            return res.end(injectClient(html));
         }
 
         if (type === 'application/javascript') {
